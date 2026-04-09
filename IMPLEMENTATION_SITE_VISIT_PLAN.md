@@ -261,10 +261,11 @@ Run on a schedule (e.g., every 5–10 minutes):
 ## Timezones, durations, and validation rules (must define early)
 
 ### Canonical time handling
-- Store all timestamps as **UTC+04** in `timestamptz`.
-- Display in the user’s local timezone.
+- Store all timestamps as **UTC** in `timestamptz` (Postgres stores UTC internally).
+- Treat the organization’s canonical timezone as **GMT+4 (Mauritius)** for “date-only” concepts (proposed dates, agenda grouping) and for converting client-picked times into UTC.
+- Display times in **GMT+4 (Mauritius)** in v1.
 - When client chooses a time “on a proposed date”, treat it as:
-  - Proposed date in org timezone (Mauritius) + chosen time.
+  - Proposed date in **GMT+4 (Mauritius)** + chosen time → convert to UTC for storage.
 
 ### Duration
 Pick a default visit duration (e.g., **60 minutes**) and keep it consistent.
