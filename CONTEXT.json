@@ -1,0 +1,263 @@
+{
+  "meta": {
+    "last_updated_utc": "2026-04-09T08:15:00Z",
+    "purpose": "Single handoff artifact for new AI agents to continue implementation with the same workflow and debugging style.",
+    "how_to_use": [
+      "Read this file first before touching code or DB.",
+      "Trust DB schema/policy notes here over stale assumptions.",
+      "Use GitHub issue workflow in GITHUB_ISSUES_GUIDE.md before commits.",
+      "When debugging: reproduce -> inspect DB schema/RLS -> inspect UI query/update paths -> patch smallest safe fix -> run build."
+    ]
+  },
+  "project": {
+    "name": "MW-Automation",
+    "repo": {
+      "owner": "DaddyXiaoPing",
+      "name": "MW-Automation",
+      "url": "https://github.com/DaddyXiaoPing/MW-Automation"
+    },
+    "goal_summary": "Site visit booking CRM: lead management + request/selection/confirmation/completion flows, with future agenda/map/reminders/push."
+  },
+  "working_agreements": {
+    "prime_directive": "NO CODE CHANGES ARE COMMITTED WITHOUT A CORRESPONDING GITHUB ISSUE.",
+    "issue_workflow_file": "GITHUB_ISSUES_GUIDE.md",
+    "branch_naming": "feat/issue-ID-short-description or fix/issue-ID-short-description",
+    "commit_message_format": "[#ISSUE ID] Commit message",
+    "safety": [
+      "Never commit secrets.",
+      "Use .env.local for local keys.",
+      "Prefer DB-side constraints/RLS over only frontend checks."
+    ]
+  },
+  "current_state": {
+    "date_context": "2026-04-09",
+    "implementation_plan_file": "IMPLEMENTATION_SITE_VISIT_PLAN.md",
+    "runtime": {
+      "webapp_path": "webapp/",
+      "framework": "Next.js 16.2.2 + Turbopack",
+      "local_run_windows": [
+        "cd C:\\Users\\Yash\\.gemini\\antigravity\\scratch\\MW-Automation\\webapp",
+        "npm.cmd install",
+        "npm.cmd run dev"
+      ]
+    },
+    "status_summary": {
+      "done": [
+        "Auth + profiles bootstrap",
+        "RLS baseline and iterative fixes",
+        "Leads CRUD + assignment",
+        "Site visit request flow (create/select/confirm)",
+        "Cancel/reschedule UX and status pills",
+        "Client completion flow with required notes",
+        "Mobile-first pass for main pages",
+        "Lead/request notes handling and append behavior"
+      ],
+      "remaining_major": [
+        "Agenda/calendar view",
+        "Google Map view + filtering",
+        "Push + reminder scheduling pipeline",
+        "Production hardening and full acceptance test pass"
+      ]
+    }
+  },
+  "product_decisions_v1": {
+    "timezone": {
+      "canonical": "GMT+4 (Mauritius)",
+      "rules": [
+        "Store timestamps in UTC timestamptz.",
+        "Convert/display in GMT+4 at UI boundaries for v1."
+      ]
+    },
+    "roles": ["sales_manager", "client"],
+    "auth_onboarding": {
+      "signup": "Self signup",
+      "default_role": "client"
+    },
+    "booking": {
+      "current_v1_behavior": [
+        "Sales manager proposes one or more concrete time slots.",
+        "Client selects one slot.",
+        "Manager confirms to schedule."
+      ],
+      "conflict_protection": [
+        "DB exclusion constraint on client visit ranges",
+        "UI surfaces conflict errors"
+      ]
+    },
+    "location": {
+      "input": "Direct lat/lng (from WhatsApp pin)",
+      "mapping_v1": "Directions link and future map pins"
+    },
+    "completion": {
+      "rule": "Client must write notes to complete a visit.",
+      "append_strategy": "Completion/additional notes append to lead notes; original notes preserved."
+    },
+    "environment": {
+      "supabase": "Dev-only for now"
+    }
+  },
+  "github_tracking": {
+    "open_issues": [
+      {
+        "id": 9,
+        "title": "[enhancement] Site visit booking backend + dashboard (Supabase + Maps + Push)",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/9",
+        "note": "Umbrella issue remains open; agenda/map/push/reminders still pending."
+      },
+      {
+        "id": 10,
+        "title": "[enhancement] Milestone 0: Project scaffolding & environments",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/10",
+        "note": "Mostly done; kept open pending finalized env contract for maps/push keys."
+      },
+      {
+        "id": 5,
+        "title": "[documentation] Phase 1: Web Application Planning & Strategy",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/5"
+      },
+      {
+        "id": 6,
+        "title": "[documentation] 1.1 Define Core Problems & User Requirements",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/6"
+      },
+      {
+        "id": 7,
+        "title": "[documentation] 1.2 System Architecture & Data Modeling",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/7"
+      },
+      {
+        "id": 8,
+        "title": "[documentation] 1.3 User Journey & UI Mapping",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/8"
+      }
+    ],
+    "closed_in_this_cycle": [
+      {
+        "id": 11,
+        "title": "Milestone 1: Auth + profiles bootstrap",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/11"
+      },
+      {
+        "id": 12,
+        "title": "Milestone 2b: RLS policies (v1 roles)",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/12"
+      },
+      {
+        "id": 13,
+        "title": "Milestone 3: Leads CRUD + assignment (minimum CRM)",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/13"
+      },
+      {
+        "id": 14,
+        "title": "Milestone 4: Site visit requests + client time selection",
+        "url": "https://github.com/DaddyXiaoPing/MW-Automation/issues/14"
+      }
+    ]
+  },
+  "supabase": {
+    "project": {
+      "name": "mw-automation-crm",
+      "ref": "gqulkpaewvryzazbxmyx",
+      "region": "eu-west-1"
+    },
+    "critical_schema_truths": {
+      "site_visits_notes_column_name": "notes",
+      "not_this": "completion_notes",
+      "lead_notes_column_name": "leads.notes"
+    },
+    "tables_active_v1": [
+      "profiles",
+      "leads",
+      "site_visit_requests",
+      "site_visit_request_slots",
+      "site_visits",
+      "notifications",
+      "push_subscriptions",
+      "audit_events"
+    ],
+    "important_constraints": [
+      "site_visits no-overlap per client for tentative/scheduled ranges"
+    ],
+    "migrations_history_core": [
+      "init_site_visit_schema",
+      "profiles_bootstrap_on_signup",
+      "rls_policies_v1",
+      "profiles_sm_select_policy",
+      "fix_rls_role_recursion",
+      "rls_client_insert_tentative_site_visits",
+      "site_visit_request_slots",
+      "profiles_add_email",
+      "site_visit_requests_reschedule_and_notifications",
+      "site_visit_requests_additional_notes",
+      "site_visits_client_update_complete_allow_tentative",
+      "leads_add_notes"
+    ],
+    "rls_highlights": {
+      "site_visits_client_update_complete": "Client can update own visit when status in ('scheduled','tentative').",
+      "site_visits_client_select": "Client can select own visit rows.",
+      "site_visit_requests_client_select": "Client can read requests where client_id = auth.uid()."
+    }
+  },
+  "frontend": {
+    "important_routes": {
+      "dashboard": "/app",
+      "leads_list": "/app/leads",
+      "lead_detail": "/app/leads/[leadId]",
+      "requests_list": "/app/requests",
+      "request_detail_client": "/app/requests/[requestId]",
+      "request_detail_manager": "/app/sales/requests/[requestId]",
+      "request_create_manager": "/app/sales/requests/new"
+    },
+    "implemented_behavior_notes": [
+      "Client request detail redirects managers to manager route.",
+      "Request list shows status pills and dimmed completed rows.",
+      "For completed visits, list now shows only completed pill.",
+      "Client completion requires notes and supports append-to-lead notes."
+    ],
+    "mobile_ux_principles_applied": [
+      "Avoid fixed widths on mobile inputs.",
+      "Use break-words over truncation for critical content.",
+      "Stack major actions in vertical cards."
+    ]
+  },
+  "debug_playbook": {
+    "primary_loop": [
+      "Reproduce in UI with exact role and route.",
+      "Check DB schema columns first (information_schema).",
+      "Check RLS policies from pg_policies for involved tables.",
+      "Match frontend select/update payloads to real column names and policy conditions.",
+      "Patch minimally, then run npm.cmd run build."
+    ],
+    "recent_real_root_causes": [
+      {
+        "symptom": "Client page showed 'Failed to load request' and completion was disabled.",
+        "root_cause": "Frontend queried non-existent site_visits.completion_notes instead of site_visits.notes."
+      },
+      {
+        "symptom": "Completion button unavailable in some confirmed flows.",
+        "root_cause": "RLS update policy allowed only status='scheduled'; some rows remained tentative."
+      },
+      {
+        "symptom": "Many TypeScript errors: Property 'catch' does not exist on PromiseLike.",
+        "root_cause": "Supabase query builder chain misuse; fixed with async IIFEs and explicit catches."
+      }
+    ]
+  },
+  "known_pitfalls": [
+    {
+      "topic": "PowerShell npm",
+      "detail": "Use npm.cmd if script execution policy blocks npm."
+    },
+    {
+      "topic": "Turbopack root confusion",
+      "detail": "Keep lockfiles clean and turbopack.root pinned to webapp to avoid module resolution/OOM issues."
+    }
+  ],
+  "next_steps_recommended": [
+    "Create next milestone issue for agenda+map view implementation.",
+    "Implement unified notes timeline (lead notes + completion notes merged in UI).",
+    "Add push subscription capture + reminder scheduler (24h/3h/1h).",
+    "Run a documented multi-user RLS verification script and attach outputs to issue 9."
+  ]
+}
+
